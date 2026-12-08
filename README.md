@@ -22,3 +22,7 @@ Góc nhìn 2D cố định, zoom/pan, GPS (cần HTTPS hoặc localhost và quy�
 
 ## Dữ liệu và giới hạn
 STYLE trong components/MapView.tsx trỏ đến OpenFreeMap Liberty. Trình duyệt cần internet và WebGL. Dữ liệu không được lưu trên Vercel. Giữ nguyên attribution của MapLibre/nguồn dữ liệu. Xem https://www.openstreetmap.org/copyright và https://openfreemap.org/. Khung nhìn và maxBounds chỉ là hình chữ nhật điều hướng, không phải biên giới quốc gia; dữ liệu nền có thể hiển thị nước lân cận. Cần kiểm tra tên địa danh, ranh giới hành chính và chủ quyền biển đảo trước khi phát hành chính thức tại Việt Nam. Không có dữ liệu offline. Phiên bản dependency dùng khoảng semver; lockfile được tạo khi cài đặt. Vercel Hobby dành cho mục đích phi thương mại theo điều khoản của Vercel.
+
+## V2 — Chỉ đường
+Chọn Chỉ đường, Xe máy hoặc Ô tô, chọn A và B trên bản đồ rồi bấm Tìm đường. Có thể dùng GPS làm A, đảo chiều hoặc xóa tuyến. Chế độ Tọa độ giữ chức năng cũ.
+Dịch vụ demo Valhalla FOSSGIS được gọi trực tiếp từ trình duyệt, có giới hạn sử dụng và không có SLA. Kiểm tra CORS trên domain thật, chính sách sử dụng tại https://github.com/valhalla/valhalla và https://routing.openstreetmap.de/ trước khi mở rộng. Tọa độ A/B được gửi đến dịch vụ bên ngoài. Thời gian chỉ là ước tính, không có giao thông trực tiếp; tuân thủ biển báo thực tế. Không cần API key hay npm package mới.
