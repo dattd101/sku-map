@@ -39,6 +39,7 @@ export default function MapView() {
   const [busy, setBusy] = useState(false);
   const [routeError, setRouteError] = useState('');
   const [gpsBusy, setGpsBusy] = useState(false);
+  const [gpsError, setGpsError] = useState('');
   const request = useRef<AbortController | null>(null);
   const gpsVersion = useRef(0);
   const routeMarkers = useRef<maplibregl.Marker[]>([]);
@@ -174,7 +175,7 @@ export default function MapView() {
     clickHandler.current = (p) => {
       if (mode === 'route') {
         if (!target) return;
-        if (target === 'a') { cancelGps(); invalidateRoute(); setA(p); }
+        if (target === 'a') { setGpsError(''); cancelGps(); invalidateRoute(); setA(p); }
         else { invalidateRoute(); setB(p); setBLabel(''); setSearchVersion(v=>v+1); }
         setTarget(null); setExpanded(true);
       } else {
@@ -207,18 +208,23 @@ export default function MapView() {
   }
 
   function useGps() {
-    if (!navigator.geolocation) { setRouteError('Trình duyệt không hỗ trợ GPS.'); return; }
-    invalidateRoute(); setGpsBusy(true);
+    setGpsError('');
+    if (!window.isSecureContext || !navigator.geolocation) { setGpsError('Cần HTTPS và trình duyệt hỗ trợ vị trí.'); return; }
+    invalidateRoute(); setGpsBusy(true); setTarget(null);
     const version = ++gpsVersion.current;
-    navigator.geolocation.getCurrentPosition(position => {
+    const success = (position: GeolocationPosition) => {
       if (version !== gpsVersion.current) return;
       const p = {lat:position.coords.latitude,lng:position.coords.longitude};
-      invalidateRoute(); setGpsBusy(false); setA(p);
+      invalidateRoute(); setGpsBusy(false); setGpsError(''); setA(p); setTarget(null);
       map.current?.flyTo({center:[p.lng,p.lat],zoom:15});
-    }, () => {
+    };
+    const locate = (precise: boolean) => navigator.geolocation.getCurrentPosition(success, err => {
       if (version !== gpsVersion.current) return;
-      setGpsBusy(false); setRouteError('Không lấy được GPS. Hãy kiểm tra quyền vị trí.');
-    }, {enableHighAccuracy:true,timeout:15000,maximumAge:10000});
+      if (!precise && err.code !== 1) { locate(true); return; }
+      setGpsBusy(false);
+      setGpsError(err.code === 1 ? 'Quyền vị trí bị từ chối. Hãy bật quyền vị trí cho website và trình duyệt.' : err.code === 3 ? 'GPS hết thời gian chờ. Bật vị trí trên điện thoại rồi thử lại.' : 'Không xác định được vị trí. Kiểm tra GPS và kết nối mạng hoặc chọn A thủ công.');
+    }, {enableHighAccuracy:precise,timeout:precise?25000:10000,maximumAge:precise?0:30000});
+    locate(false);
   }
 
   async function findRoute() {
@@ -361,6 +367,7 @@ export default function MapView() {
           <strong>Điểm A — Vị trí xuất phát</strong>
           <small>{a ? `${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}` : 'Chưa có vị trí GPS'}</small>
           <button disabled={!ready || gpsBusy} onClick={useGps}>{gpsBusy ? 'Đang lấy GPS…' : 'GPS làm điểm A'}</button>
+          {gpsError && <small role="alert" className="error">{gpsError}</small>}
           <button aria-pressed={target === 'a'} onClick={() => {setTarget('a');setExpanded(false);}}>Chọn A thủ công</button>
           <div className="destination-choice">
             <strong>Điểm B — Điểm đến</strong>

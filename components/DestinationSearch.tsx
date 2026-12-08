@@ -8,6 +8,7 @@ export default function DestinationSearch({origin,onSelect}:{origin:Point|null;o
  const [items,setItems]=useState<Place[]>([]);
  const [status,setStatus]=useState('');
  const [selected,setSelected]=useState(false);
+ const [retry,setRetry]=useState(0);
  const cache=useRef(new Map<string,Place[]>());
  const lat=origin?.lat, lng=origin?.lng;
  useEffect(()=>{
@@ -22,7 +23,7 @@ export default function DestinationSearch({origin,onSelect}:{origin:Point|null;o
    setStatus('Đang tìm địa điểm…');
    const saved=cache.current.get(key);
    if(saved){setItems(saved);setStatus(saved.length?'':'Không tìm thấy địa điểm.');return;}
-   const timeout=window.setTimeout(()=>controller.abort(),12000);
+   const timeout=window.setTimeout(()=>controller.abort(),30000);
    try{
     const response=await fetch(`https://photon.komoot.io/api/?${key}`,{signal:controller.signal});
     if(!response.ok)throw new Error('Search failed');
@@ -44,11 +45,12 @@ export default function DestinationSearch({origin,onSelect}:{origin:Point|null;o
   },650);
   let disposed=false;
   return()=>{disposed=true;window.clearTimeout(timer);controller.abort();};
- },[query,selected,lat,lng]);
+ },[query,selected,lat,lng,retry]);
  return <div className="destination-search">
   <label htmlFor="destination-query">2. Nhập tên hoặc địa chỉ</label>
   <div className="destination-input"><input id="destination-query" type="search" autoComplete="off" placeholder="Nhập địa chỉ, tên địa điểm…" value={query} onChange={e=>{setSelected(false);setQuery(e.target.value);setItems([]);}}/><button type="button" aria-label="Xóa từ khóa" onClick={()=>{setQuery('');setSelected(false);setItems([]);}}>×</button></div>
   {status&&<small role="status">{status}</small>}
+  {status && !status.startsWith('Đang') && query.trim().length>=3 && <button type="button" onClick={()=>setRetry(v=>v+1)}>Thử tìm lại</button>}
   {items.length>0&&<ul className="destination-results">{items.map((item,i)=><li key={`${item.point.lng}-${item.point.lat}-${i}`}><button type="button" onClick={()=>{setSelected(true);setQuery(item.name);setItems([]);setStatus('');onSelect(item.point,[item.name,item.address].filter(Boolean).join(', '));}}><strong>{item.name}</strong>{item.address&&<small>{item.address}</small>}</button></li>)}</ul>}
  </div>;
 }

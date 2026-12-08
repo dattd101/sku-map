@@ -35,3 +35,6 @@ Nhập ít nhất 3 ký tự, chờ 650 ms để nhận gợi ý Photon, chọn 
 
 ## V5
 Điểm B dùng chung tọa độ cho hai cách: chọn trên bản đồ hoặc chọn gợi ý tìm kiếm. Chỉ cần một cách. Nhập chữ chưa chọn gợi ý không thay đổi điểm B đã xác nhận. Chọn điểm mới xóa tuyến cũ. Sau khi chọn, bảng điều khiển mở lại.
+
+## V6
+GPS thử vị trí thông thường trước, sau đó thử độ chính xác cao; hiển thị lỗi ngay cạnh nút GPS. Photon tăng thời gian chờ lên 30 giây và có nút thử lại. Giữ nguyên dịch vụ công cộng; chưa xác minh kết nối thực tế. Mobile giữ header cố định và cuộn phần nội dung.
