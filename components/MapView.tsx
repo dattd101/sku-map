@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
+import DestinationSearch from './DestinationSearch';
 import { getRoute, type Point, type Vehicle, type RouteResult } from '../lib/routing';
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
@@ -31,6 +32,8 @@ export default function MapView() {
   const [vehicle, setVehicle] = useState<Vehicle>('motorcycle');
   const [a, setA] = useState<Point | null>(null);
   const [b, setB] = useState<Point | null>(null);
+  const [bLabel, setBLabel] = useState('');
+  const [searchVersion, setSearchVersion] = useState(0);
   const [target, setTarget] = useState<'a' | 'b'>('a');
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -172,7 +175,7 @@ export default function MapView() {
       if (mode === 'route') {
         cancelGps(); invalidateRoute();
         if (target === 'a') { setA(p); setTarget('b'); }
-        else { setB(p); setTarget('a'); }
+        else { setB(p); setBLabel(''); setSearchVersion(v=>v+1); setTarget('b'); }
       } else {
         const m = map.current;
         if (!m) return;
@@ -199,7 +202,7 @@ export default function MapView() {
   }, [a,b,ready,mode]);
 
   function changeMode(next: 'point' | 'route') {
-    cancelGps(); invalidateRoute(); clearPoint(); setMode(next); setA(null); setB(null); setTarget('a');
+    cancelGps(); invalidateRoute(); clearPoint(); setMode(next); setA(null); setB(null); setBLabel(''); setSearchVersion(v=>v+1); setTarget('a');
   }
 
   function useGps() {
@@ -356,15 +359,16 @@ export default function MapView() {
           </div>
           <small>Chọn điểm {target.toUpperCase()} trên bản đồ.</small>
           <button aria-pressed={target === 'a'} onClick={() => {setTarget('a');setExpanded(false);}}>A · {a ? `${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}` : 'Điểm xuất phát'}</button>
-          <button aria-pressed={target === 'b'} onClick={() => {setTarget('b');setExpanded(false);}}>B · {b ? `${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}` : 'Điểm đến'}</button>
+          <button aria-pressed={target === 'b'} onClick={() => {setTarget('b');setExpanded(false);}}>B · {b ? bLabel || `${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}` : 'Chọn điểm đến trên bản đồ'}</button>
+          <DestinationSearch key={searchVersion} origin={a} onSelect={(p,label)=>{invalidateRoute();setB(p);setBLabel(label);setTarget('b');setExpanded(false);map.current?.flyTo({center:[p.lng,p.lat],zoom:15});}} />
           <div className="mode-switch">
             <button disabled={!ready || gpsBusy} onClick={useGps}>{gpsBusy ? 'Đang lấy GPS…' : 'GPS làm điểm A'}</button>
-            <button disabled={!a || !b} onClick={() => {cancelGps();invalidateRoute();setA(b);setB(a);}}>Đảo A ↔ B</button>
+            <button disabled={!a || !b} onClick={() => {cancelGps();invalidateRoute();setA(b);setB(a);setBLabel('');setSearchVersion(v=>v+1);}}>Đảo A ↔ B</button>
           </div>
           <button className="primary" disabled={!ready || !a || !b || busy || gpsBusy} onClick={findRoute}>{busy ? 'Đang tìm đường…' : 'Tìm đường'}</button>
           {route && <div className="route-summary" aria-live="polite"><strong>{route.distance.toFixed(2)} km · {Math.max(1,Math.round(route.duration/60))} phút</strong><small>Thời gian ước tính, không có giao thông trực tiếp.</small></div>}
           {routeError && <div role="alert" className="error">{routeError}</div>}
-          <button onClick={() => {cancelGps();invalidateRoute();setA(null);setB(null);setTarget('a');}}>Xóa tuyến đường</button>
+          <button onClick={() => {cancelGps();invalidateRoute();setA(null);setB(null);setBLabel('');setSearchVersion(v=>v+1);setTarget('a');}}>Xóa tuyến đường</button>
           <small>Định tuyến: Valhalla / OpenStreetMap · Dịch vụ thử nghiệm.</small>
         </div>}
         {mode === 'point' && point && (

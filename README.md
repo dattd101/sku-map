@@ -29,3 +29,6 @@ Dịch vụ demo Valhalla FOSSGIS được gọi trực tiếp từ trình duy�
 
 ## V3 — Mobile
 Mobile uses a collapsible bottom panel, with the map occupying the remaining viewport. Tap Mở rộng to show controls; tap Thu gọn to maximize the map. Desktop retains the original panel. Selecting A/B explicitly collapses the mobile panel; successful routing also collapses it. No new dependencies.
+
+## V4 – Tìm kiếm điểm B
+Nhập ít nhất 3 ký tự, chờ 650 ms để nhận gợi ý Photon, chọn kết quả để đặt B. Ưu tiên gần điểm A, lọc kết quả Việt Nam. Vẫn có thể chọn B trên bản đồ. Photon công cộng chỉ phù hợp thử nghiệm, không SLA; từ khóa và tọa độ A (nếu có) được gửi trực tiếp tới Photon. Cần kiểm thử CORS và build trước khi deploy.
