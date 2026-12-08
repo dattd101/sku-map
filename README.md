@@ -1,0 +1,24 @@
+# Bản đồ vector 2D Việt Nam
+Next.js 15, React 19, TypeScript, MapLibre GL JS 5, OpenFreeMap. Không cần API key, backend hoặc database. GitHub lưu mã nguồn, Vercel build và phục vụ website tĩnh; trình duyệt tải tiles trực tiếp từ OpenFreeMap và render WebGL.
+
+## Chạy local
+Cần Node.js 22 LTS và npm.
+
+```bash
+npm install
+npm run dev
+```
+Mở http://localhost:3000. Kiểm tra bản build bằng `npm run build`; kết quả nằm trong `out/`. Có thể xem bản tĩnh bằng `npm start` (npx serve có thể cần tải gói serve).
+
+## GitHub và Vercel
+1. Tạo repository GitHub, giải nén và đưa các file trong thư mục dự án vào root repository.
+2. Chạy npm install để tạo package-lock.json, commit cả lockfile.
+3. Vercel → Add New Project → Import Git Repository.
+4. Framework Preset: Next.js; Build Command: npm run build; Output Directory: out (nếu cần override); Node.js 22.x. Không cần biến môi trường.
+5. Deploy. Dùng subdomain vercel.app hoặc cấu hình domain riêng trong Settings → Domains.
+
+## Tính năng
+Góc nhìn 2D cố định, zoom/pan, GPS (cần HTTPS hoặc localhost và quyền vị trí), chọn thành phố có sẵn, click/chạm để đánh dấu và sao chép tọa độ, thước tỷ lệ, giao diện responsive. Không có tìm kiếm địa chỉ tự do, chỉ đường hoặc giao thông trực tiếp.
+
+## Dữ liệu và giới hạn
+STYLE trong components/MapView.tsx trỏ đến OpenFreeMap Liberty. Trình duyệt cần internet và WebGL. Dữ liệu không được lưu trên Vercel. Giữ nguyên attribution của MapLibre/nguồn dữ liệu. Xem https://www.openstreetmap.org/copyright và https://openfreemap.org/. Khung nhìn và maxBounds chỉ là hình chữ nhật điều hướng, không phải biên giới quốc gia; dữ liệu nền có thể hiển thị nước lân cận. Cần kiểm tra tên địa danh, ranh giới hành chính và chủ quyền biển đảo trước khi phát hành chính thức tại Việt Nam. Không có dữ liệu offline. Phiên bản dependency dùng khoảng semver; lockfile được tạo khi cài đặt. Vercel Hobby dành cho mục đích phi thương mại theo điều khoản của Vercel.
