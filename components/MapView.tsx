@@ -26,6 +26,7 @@ export default function MapView() {
   const map = useRef<maplibregl.Map | null>(null);
   const marker = useRef<maplibregl.Marker | null>(null);
 
+  const [expanded, setExpanded] = useState(false);
   const [mode, setMode] = useState<'point' | 'route'>('point');
   const [vehicle, setVehicle] = useState<Vehicle>('motorcycle');
   const [a, setA] = useState<Point | null>(null);
@@ -146,6 +147,14 @@ export default function MapView() {
     };
   }, []);
 
+  useEffect(() => {
+    const el = container.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => map.current?.resize());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   function invalidateRoute() {
     request.current?.abort();
     request.current = null;
@@ -222,10 +231,11 @@ export default function MapView() {
       const source = m.getSource('route') as maplibregl.GeoJSONSource | undefined;
       source?.setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:result.coordinates}});
       setRoute(result);
+      setExpanded(false);
       const bounds = new maplibregl.LngLatBounds();
       result.coordinates.forEach(p => bounds.extend(p));
       bounds.extend([a.lng,a.lat]); bounds.extend([b.lng,b.lat]);
-      m.fitBounds(bounds,{padding:55,maxZoom:16,duration:700});
+      requestAnimationFrame(() => { if (map.current === m) { m.resize(); m.fitBounds(bounds,{padding:55,maxZoom:16,duration:700}); } });
     } catch (err) {
       if (request.current === controller) setRouteError(controller.signal.aborted ? 'Hết thời gian chờ. Hãy thử lại.' : err instanceof Error ? err.message : 'Không kết nối được dịch vụ tìm đường.');
     } finally {
@@ -286,7 +296,7 @@ export default function MapView() {
   }
 
   return (
-    <main className="shell">
+    <main className={`shell ${expanded ? 'sheet-open' : 'sheet-closed'}`}>
       <div
         ref={container}
         className="map"
@@ -294,7 +304,16 @@ export default function MapView() {
       />
 
       <section className="panel">
-        <h1>Bản đồ Việt Nam</h1>
+        <div className="sheet-header">
+          <h1>Bản đồ Việt Nam</h1>
+          <button className="sheet-toggle" aria-expanded={expanded} aria-controls="panel-details" onClick={() => setExpanded(v => !v)}>{expanded ? 'Thu gọn ▾' : 'Mở rộng ▴'}</button>
+        </div>
+        <div className="mobile-actions">
+          <button aria-pressed={mode === 'point'} onClick={() => { if(mode !== 'point') changeMode('point'); setExpanded(true); }}>Tọa độ</button>
+          <button aria-pressed={mode === 'route'} onClick={() => { if(mode !== 'route') changeMode('route'); setExpanded(true); }}>Chỉ đường</button>
+        </div>
+        <small className="mobile-hint" aria-live="polite">{mode === 'route' ? route ? `${route.distance.toFixed(2)} km · ${Math.max(1,Math.round(route.duration/60))} phút` : `Chạm bản đồ chọn điểm ${target.toUpperCase()}` : point ? `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}` : 'Chạm bản đồ để lấy tọa độ'}</small>
+        <div id="panel-details" className="panel-details">
 
         <p>Vector 2D · OpenStreetMap</p>
 
@@ -336,8 +355,8 @@ export default function MapView() {
             <button aria-pressed={vehicle === 'auto'} onClick={() => {invalidateRoute();setVehicle('auto');}}>Ô tô</button>
           </div>
           <small>Chọn điểm {target.toUpperCase()} trên bản đồ.</small>
-          <button aria-pressed={target === 'a'} onClick={() => setTarget('a')}>A · {a ? `${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}` : 'Điểm xuất phát'}</button>
-          <button aria-pressed={target === 'b'} onClick={() => setTarget('b')}>B · {b ? `${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}` : 'Điểm đến'}</button>
+          <button aria-pressed={target === 'a'} onClick={() => {setTarget('a');setExpanded(false);}}>A · {a ? `${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}` : 'Điểm xuất phát'}</button>
+          <button aria-pressed={target === 'b'} onClick={() => {setTarget('b');setExpanded(false);}}>B · {b ? `${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}` : 'Điểm đến'}</button>
           <div className="mode-switch">
             <button disabled={!ready || gpsBusy} onClick={useGps}>{gpsBusy ? 'Đang lấy GPS…' : 'GPS làm điểm A'}</button>
             <button disabled={!a || !b} onClick={() => {cancelGps();invalidateRoute();setA(b);setB(a);}}>Đảo A ↔ B</button>
@@ -383,6 +402,7 @@ export default function MapView() {
             </button>
           </div>
         )}
+      </div>
       </section>
     </main>
   );

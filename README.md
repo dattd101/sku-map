@@ -26,3 +26,6 @@ STYLE trong components/MapView.tsx trỏ đến OpenFreeMap Liberty. Trình duy�
 ## V2 — Chỉ đường
 Chọn Chỉ đường, Xe máy hoặc Ô tô, chọn A và B trên bản đồ rồi bấm Tìm đường. Có thể dùng GPS làm A, đảo chiều hoặc xóa tuyến. Chế độ Tọa độ giữ chức năng cũ.
 Dịch vụ demo Valhalla FOSSGIS được gọi trực tiếp từ trình duyệt, có giới hạn sử dụng và không có SLA. Kiểm tra CORS trên domain thật, chính sách sử dụng tại https://github.com/valhalla/valhalla và https://routing.openstreetmap.de/ trước khi mở rộng. Tọa độ A/B được gửi đến dịch vụ bên ngoài. Thời gian chỉ là ước tính, không có giao thông trực tiếp; tuân thủ biển báo thực tế. Không cần API key hay npm package mới.
+
+## V3 — Mobile
+Mobile uses a collapsible bottom panel, with the map occupying the remaining viewport. Tap Mở rộng to show controls; tap Thu gọn to maximize the map. Desktop retains the original panel. Selecting A/B explicitly collapses the mobile panel; successful routing also collapses it. No new dependencies.
