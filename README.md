@@ -41,3 +41,6 @@ GPS thử vị trí thông thường trước, sau đó thử độ chính xác 
 
 ## V7 – Hành chính mới
 Nguồn: ZIP vn_provinces_wards_geojson.zip do người dùng cung cấp, repository https://github.com/thanglequoc/vietnamese-provinces-database. 34 tỉnh và 3321 đơn vị cấp xã. Hình học giản lược 0.0007/0.00025 độ, chỉ dùng tham khảo. Lớp xã tải theo tỉnh chọn; tìm kiếm cục bộ dùng điểm đại diện nằm trong hình học, không phải địa chỉ chính xác. Photon vẫn phục vụ POI/đường phố. Chưa có bảng đối chiếu cũ-mới; bản đồ nền vẫn có thể chứa nhãn/ranh giới cũ. Kiểm tra giấy phép dữ liệu gốc trước khi phát hành. Chưa kiểm thử build/API thực tế.
+
+## V8
+Một dropdown 34 tỉnh thành; tự căn theo bounding box GeoJSON, bật/tắt xã phường theo tỉnh, thu gọn mobile khi chọn tỉnh. Giữ nguyên GPS, routing và search V7. Chưa kiểm thử production build.
