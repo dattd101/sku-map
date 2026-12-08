@@ -27,6 +27,10 @@ export default function MapView() {
   const map = useRef<maplibregl.Map | null>(null);
   const marker = useRef<maplibregl.Marker | null>(null);
 
+  const [provinceLayer,setProvinceLayer]=useState(true);
+  const [wardCode,setWardCode]=useState('');
+  const [adminList,setAdminList]=useState<{code:string;name:string}[]>([]);
+  useEffect(()=>{fetch('/data/manifest.json').then(r=>r.json()).then(setAdminList).catch(()=>{});},[]);
   const [expanded, setExpanded] = useState(false);
   const [mode, setMode] = useState<'point' | 'route'>('point');
   const [vehicle, setVehicle] = useState<Vehicle>('motorcycle');
@@ -54,6 +58,18 @@ export default function MapView() {
   const [zoom, setZoom] = useState(5);
   const [copied, setCopied] = useState(false);
 
+  useEffect(()=>{
+    const m=map.current;if(!m||!ready)return;
+    for(const id of ['admin-province-line','admin-province-label'])if(m.getLayer(id))m.setLayoutProperty(id,'visibility',provinceLayer?'visible':'none');
+  },[ready,provinceLayer]);
+  useEffect(()=>{
+    const m=map.current;if(!m||!ready)return;
+    if(m.getLayer('admin-ward-line'))m.removeLayer('admin-ward-line');
+    if(m.getSource('admin-wards'))m.removeSource('admin-wards');
+    if(!wardCode)return;
+    m.addSource('admin-wards',{type:'geojson',data:`/data/${wardCode}.geojson`});
+    m.addLayer({id:'admin-ward-line',type:'line',source:'admin-wards',minzoom:8,paint:{'line-color':'#0d9488','line-width':1.5}},'route-outline');
+  },[ready,wardCode]);
   useEffect(() => {
     if (!container.current) return;
 
@@ -102,6 +118,9 @@ export default function MapView() {
 
     // Khi bản đồ tải thành công
     m.on('load', () => {
+      m.addSource('admin-provinces',{type:'geojson',data:'/data/provinces.geojson'});
+      m.addLayer({id:'admin-province-line',type:'line',source:'admin-provinces',paint:{'line-color':'#8b5cf6','line-width':2}});
+      m.addLayer({id:'admin-province-label',type:'symbol',source:'admin-provinces',maxzoom:10,layout:{'text-field':['get','name'],'text-size':12,'text-font':['Noto Sans Regular']},paint:{'text-color':'#553399','text-halo-color':'#ffffff','text-halo-width':2}});
       m.addSource('route', {type:'geojson', data:{type:'FeatureCollection',features:[]}});
       m.addLayer({id:'route-outline',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':9}});
       m.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2563eb','line-width':6}});
@@ -325,7 +344,11 @@ export default function MapView() {
         <small className="mobile-hint" aria-live="polite">{mode === 'route' ? route ? `${route.distance.toFixed(2)} km · ${Math.max(1,Math.round(route.duration/60))} phút` : target ? `Chạm bản đồ chọn điểm ${target.toUpperCase()}` : a && b ? 'Đã chọn A và B · Mở rộng để tìm đường' : 'Mở rộng để chọn điểm đến' : point ? `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}` : 'Chạm bản đồ để lấy tọa độ'}</small>
         <div id="panel-details" className="panel-details">
 
-        <p>Vector 2D · OpenStreetMap</p>
+        <p>Vector 2D · OpenStreetMap · Hành chính 2025</p>
+        <label><input type="checkbox" checked={provinceLayer} onChange={e=>setProvinceLayer(e.target.checked)}/> Địa giới 34 tỉnh thành</label>
+        <label htmlFor="ward-layer">Ranh giới xã, phường theo tỉnh</label>
+        <select id="ward-layer" value={wardCode} onChange={e=>setWardCode(e.target.value)}><option value="">Tắt lớp xã phường</option>{adminList.map(p=><option key={p.code} value={p.code}>{p.name}</option>)}</select>
+        <small>Ranh giới giản lược · Nguồn: vietnamese-provinces-database</small>
 
         <label htmlFor="city">
           Di chuyển nhanh

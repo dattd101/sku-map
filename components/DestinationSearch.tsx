@@ -4,12 +4,17 @@ import type {Point} from '../lib/routing';
 type Place = {point:Point; name:string; address:string};
 type Feature = {geometry?:{coordinates?:number[]};properties?:Record<string,unknown>};
 export default function DestinationSearch({origin,onSelect}:{origin:Point|null;onSelect:(p:Point,label:string)=>void}) {
+ const [local,setLocal]=useState<Place[]>([]);
+ useEffect(()=>{fetch('/data/index.json').then(r=>r.json()).then(setLocal).catch(()=>{});},[]);
+ const normalize=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
  const [query,setQuery]=useState('');
  const [items,setItems]=useState<Place[]>([]);
  const [status,setStatus]=useState('');
  const [selected,setSelected]=useState(false);
  const [retry,setRetry]=useState(0);
  const cache=useRef(new Map<string,Place[]>());
+ const localItems=selected||query.trim().length<2?[]:local.filter(p=>normalize(p.name+' '+p.address).includes(normalize(query.trim()))).slice(0,8);
+ const shown=[...localItems,...items].slice(0,12);
  const lat=origin?.lat, lng=origin?.lng;
  useEffect(()=>{
   const q=query.trim();
@@ -51,6 +56,6 @@ export default function DestinationSearch({origin,onSelect}:{origin:Point|null;o
   <div className="destination-input"><input id="destination-query" type="search" autoComplete="off" placeholder="Nhập địa chỉ, tên địa điểm…" value={query} onChange={e=>{setSelected(false);setQuery(e.target.value);setItems([]);}}/><button type="button" aria-label="Xóa từ khóa" onClick={()=>{setQuery('');setSelected(false);setItems([]);}}>×</button></div>
   {status&&<small role="status">{status}</small>}
   {status && !status.startsWith('Đang') && query.trim().length>=3 && <button type="button" onClick={()=>setRetry(v=>v+1)}>Thử tìm lại</button>}
-  {items.length>0&&<ul className="destination-results">{items.map((item,i)=><li key={`${item.point.lng}-${item.point.lat}-${i}`}><button type="button" onClick={()=>{setSelected(true);setQuery(item.name);setItems([]);setStatus('');onSelect(item.point,[item.name,item.address].filter(Boolean).join(', '));}}><strong>{item.name}</strong>{item.address&&<small>{item.address}</small>}</button></li>)}</ul>}
+  {shown.length>0&&<ul className="destination-results">{shown.map((item,i)=><li key={`${item.point.lng}-${item.point.lat}-${i}`}><button type="button" onClick={()=>{setSelected(true);setQuery(item.name);setItems([]);setStatus('');onSelect(item.point,[item.name,item.address].filter(Boolean).join(', '));}}><strong>{item.name}</strong>{item.address&&<small>{item.address}</small>}</button></li>)}</ul>}
  </div>;
 }

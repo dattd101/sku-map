@@ -38,3 +38,6 @@ Nhập ít nhất 3 ký tự, chờ 650 ms để nhận gợi ý Photon, chọn 
 
 ## V6
 GPS thử vị trí thông thường trước, sau đó thử độ chính xác cao; hiển thị lỗi ngay cạnh nút GPS. Photon tăng thời gian chờ lên 30 giây và có nút thử lại. Giữ nguyên dịch vụ công cộng; chưa xác minh kết nối thực tế. Mobile giữ header cố định và cuộn phần nội dung.
+
+## V7 – Hành chính mới
+Nguồn: ZIP vn_provinces_wards_geojson.zip do người dùng cung cấp, repository https://github.com/thanglequoc/vietnamese-provinces-database. 34 tỉnh và 3321 đơn vị cấp xã. Hình học giản lược 0.0007/0.00025 độ, chỉ dùng tham khảo. Lớp xã tải theo tỉnh chọn; tìm kiếm cục bộ dùng điểm đại diện nằm trong hình học, không phải địa chỉ chính xác. Photon vẫn phục vụ POI/đường phố. Chưa có bảng đối chiếu cũ-mới; bản đồ nền vẫn có thể chứa nhãn/ranh giới cũ. Kiểm tra giấy phép dữ liệu gốc trước khi phát hành. Chưa kiểm thử build/API thực tế.
