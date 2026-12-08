@@ -32,3 +32,6 @@ Mobile uses a collapsible bottom panel, with the map occupying the remaining vie
 
 ## V4 – Tìm kiếm điểm B
 Nhập ít nhất 3 ký tự, chờ 650 ms để nhận gợi ý Photon, chọn kết quả để đặt B. Ưu tiên gần điểm A, lọc kết quả Việt Nam. Vẫn có thể chọn B trên bản đồ. Photon công cộng chỉ phù hợp thử nghiệm, không SLA; từ khóa và tọa độ A (nếu có) được gửi trực tiếp tới Photon. Cần kiểm thử CORS và build trước khi deploy.
+
+## V5
+Điểm B dùng chung tọa độ cho hai cách: chọn trên bản đồ hoặc chọn gợi ý tìm kiếm. Chỉ cần một cách. Nhập chữ chưa chọn gợi ý không thay đổi điểm B đã xác nhận. Chọn điểm mới xóa tuyến cũ. Sau khi chọn, bảng điều khiển mở lại.

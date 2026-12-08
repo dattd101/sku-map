@@ -34,7 +34,7 @@ export default function MapView() {
   const [b, setB] = useState<Point | null>(null);
   const [bLabel, setBLabel] = useState('');
   const [searchVersion, setSearchVersion] = useState(0);
-  const [target, setTarget] = useState<'a' | 'b'>('a');
+  const [target, setTarget] = useState<'a' | 'b' | null>(null);
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [routeError, setRouteError] = useState('');
@@ -173,9 +173,10 @@ export default function MapView() {
   useEffect(() => {
     clickHandler.current = (p) => {
       if (mode === 'route') {
-        cancelGps(); invalidateRoute();
-        if (target === 'a') { setA(p); setTarget('b'); }
-        else { setB(p); setBLabel(''); setSearchVersion(v=>v+1); setTarget('b'); }
+        if (!target) return;
+        if (target === 'a') { cancelGps(); invalidateRoute(); setA(p); }
+        else { invalidateRoute(); setB(p); setBLabel(''); setSearchVersion(v=>v+1); }
+        setTarget(null); setExpanded(true);
       } else {
         const m = map.current;
         if (!m) return;
@@ -202,7 +203,7 @@ export default function MapView() {
   }, [a,b,ready,mode]);
 
   function changeMode(next: 'point' | 'route') {
-    cancelGps(); invalidateRoute(); clearPoint(); setMode(next); setA(null); setB(null); setBLabel(''); setSearchVersion(v=>v+1); setTarget('a');
+    cancelGps(); invalidateRoute(); clearPoint(); setMode(next); setA(null); setB(null); setBLabel(''); setSearchVersion(v=>v+1); setTarget(null);
   }
 
   function useGps() {
@@ -212,7 +213,7 @@ export default function MapView() {
     navigator.geolocation.getCurrentPosition(position => {
       if (version !== gpsVersion.current) return;
       const p = {lat:position.coords.latitude,lng:position.coords.longitude};
-      setGpsBusy(false); setA(p); setTarget('b');
+      invalidateRoute(); setGpsBusy(false); setA(p);
       map.current?.flyTo({center:[p.lng,p.lat],zoom:15});
     }, () => {
       if (version !== gpsVersion.current) return;
@@ -315,7 +316,7 @@ export default function MapView() {
           <button aria-pressed={mode === 'point'} onClick={() => { if(mode !== 'point') changeMode('point'); setExpanded(true); }}>Tọa độ</button>
           <button aria-pressed={mode === 'route'} onClick={() => { if(mode !== 'route') changeMode('route'); setExpanded(true); }}>Chỉ đường</button>
         </div>
-        <small className="mobile-hint" aria-live="polite">{mode === 'route' ? route ? `${route.distance.toFixed(2)} km · ${Math.max(1,Math.round(route.duration/60))} phút` : `Chạm bản đồ chọn điểm ${target.toUpperCase()}` : point ? `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}` : 'Chạm bản đồ để lấy tọa độ'}</small>
+        <small className="mobile-hint" aria-live="polite">{mode === 'route' ? route ? `${route.distance.toFixed(2)} km · ${Math.max(1,Math.round(route.duration/60))} phút` : target ? `Chạm bản đồ chọn điểm ${target.toUpperCase()}` : a && b ? 'Đã chọn A và B · Mở rộng để tìm đường' : 'Mở rộng để chọn điểm đến' : point ? `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}` : 'Chạm bản đồ để lấy tọa độ'}</small>
         <div id="panel-details" className="panel-details">
 
         <p>Vector 2D · OpenStreetMap</p>
@@ -357,18 +358,23 @@ export default function MapView() {
             <button aria-pressed={vehicle === 'motorcycle'} onClick={() => {invalidateRoute();setVehicle('motorcycle');}}>Xe máy</button>
             <button aria-pressed={vehicle === 'auto'} onClick={() => {invalidateRoute();setVehicle('auto');}}>Ô tô</button>
           </div>
-          <small>Chọn điểm {target.toUpperCase()} trên bản đồ.</small>
-          <button aria-pressed={target === 'a'} onClick={() => {setTarget('a');setExpanded(false);}}>A · {a ? `${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}` : 'Điểm xuất phát'}</button>
-          <button aria-pressed={target === 'b'} onClick={() => {setTarget('b');setExpanded(false);}}>B · {b ? bLabel || `${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}` : 'Chọn điểm đến trên bản đồ'}</button>
-          <DestinationSearch key={searchVersion} origin={a} onSelect={(p,label)=>{invalidateRoute();setB(p);setBLabel(label);setTarget('b');setExpanded(false);map.current?.flyTo({center:[p.lng,p.lat],zoom:15});}} />
-          <div className="mode-switch">
-            <button disabled={!ready || gpsBusy} onClick={useGps}>{gpsBusy ? 'Đang lấy GPS…' : 'GPS làm điểm A'}</button>
-            <button disabled={!a || !b} onClick={() => {cancelGps();invalidateRoute();setA(b);setB(a);setBLabel('');setSearchVersion(v=>v+1);}}>Đảo A ↔ B</button>
+          <strong>Điểm A — Vị trí xuất phát</strong>
+          <small>{a ? `${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}` : 'Chưa có vị trí GPS'}</small>
+          <button disabled={!ready || gpsBusy} onClick={useGps}>{gpsBusy ? 'Đang lấy GPS…' : 'GPS làm điểm A'}</button>
+          <button aria-pressed={target === 'a'} onClick={() => {setTarget('a');setExpanded(false);}}>Chọn A thủ công</button>
+          <div className="destination-choice">
+            <strong>Điểm B — Điểm đến</strong>
+            <small aria-live="polite">{b ? `Đã chọn: ${bLabel || `${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}`}` : 'Chọn một trong hai cách bên dưới.'}</small>
+            <button aria-pressed={target === 'b'} onClick={() => {setTarget('b');setExpanded(false);}}>1. Chọn B trên bản đồ</button>
+            <small className="destination-or">HOẶC</small>
+            <DestinationSearch key={searchVersion} origin={a} onSelect={(p,label)=>{invalidateRoute();setB(p);setBLabel(label);setTarget(null);setExpanded(true);map.current?.flyTo({center:[p.lng,p.lat],zoom:15});}} />
+            {b && <button onClick={()=>{invalidateRoute();setB(null);setBLabel('');setSearchVersion(v=>v+1);setTarget(null);}}>Xóa điểm B</button>}
           </div>
+          <button disabled={!a || !b} onClick={() => {cancelGps();invalidateRoute();setA(b);setB(a);setBLabel('');setSearchVersion(v=>v+1);setTarget(null);}}>Đảo A ↔ B</button>
           <button className="primary" disabled={!ready || !a || !b || busy || gpsBusy} onClick={findRoute}>{busy ? 'Đang tìm đường…' : 'Tìm đường'}</button>
           {route && <div className="route-summary" aria-live="polite"><strong>{route.distance.toFixed(2)} km · {Math.max(1,Math.round(route.duration/60))} phút</strong><small>Thời gian ước tính, không có giao thông trực tiếp.</small></div>}
           {routeError && <div role="alert" className="error">{routeError}</div>}
-          <button onClick={() => {cancelGps();invalidateRoute();setA(null);setB(null);setBLabel('');setSearchVersion(v=>v+1);setTarget('a');}}>Xóa tuyến đường</button>
+          <button onClick={() => {cancelGps();invalidateRoute();setA(null);setB(null);setBLabel('');setSearchVersion(v=>v+1);setTarget(null);}}>Xóa tuyến đường</button>
           <small>Định tuyến: Valhalla / OpenStreetMap · Dịch vụ thử nghiệm.</small>
         </div>}
         {mode === 'point' && point && (

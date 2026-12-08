@@ -46,7 +46,7 @@ export default function DestinationSearch({origin,onSelect}:{origin:Point|null;o
   return()=>{disposed=true;window.clearTimeout(timer);controller.abort();};
  },[query,selected,lat,lng]);
  return <div className="destination-search">
-  <label htmlFor="destination-query">Tìm điểm đến B</label>
+  <label htmlFor="destination-query">2. Nhập tên hoặc địa chỉ</label>
   <div className="destination-input"><input id="destination-query" type="search" autoComplete="off" placeholder="Nhập địa chỉ, tên địa điểm…" value={query} onChange={e=>{setSelected(false);setQuery(e.target.value);setItems([]);}}/><button type="button" aria-label="Xóa từ khóa" onClick={()=>{setQuery('');setSelected(false);setItems([]);}}>×</button></div>
   {status&&<small role="status">{status}</small>}
   {items.length>0&&<ul className="destination-results">{items.map((item,i)=><li key={`${item.point.lng}-${item.point.lat}-${i}`}><button type="button" onClick={()=>{setSelected(true);setQuery(item.name);setItems([]);setStatus('');onSelect(item.point,[item.name,item.address].filter(Boolean).join(', '));}}><strong>{item.name}</strong>{item.address&&<small>{item.address}</small>}</button></li>)}</ul>}
