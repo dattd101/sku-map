@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
+import NavigationPanel from './NavigationPanel';
 import DestinationSearch from './DestinationSearch';
 import { getRoute, type Point, type Vehicle, type RouteResult } from '../lib/routing';
 
@@ -25,6 +26,7 @@ export default function MapView() {
   const wardCode=showWards?selectedProvince:'';
   const [adminList,setAdminList]=useState<{code:string;name:string;bounds:maplibregl.LngLatBoundsLike}[]>([]);
   useEffect(()=>{fetch('/data/manifest.json').then(r=>r.json()).then(setAdminList).catch(()=>{});},[]);
+  const [navigating,setNavigating]=useState(false);
   const [expanded, setExpanded] = useState(false);
   const [mode, setMode] = useState<'point' | 'route'>('point');
   const [vehicle, setVehicle] = useState<Vehicle>('motorcycle');
@@ -186,6 +188,7 @@ export default function MapView() {
 
   useEffect(() => {
     clickHandler.current = (p) => {
+      if (navigating) return;
       if (mode === 'route') {
         if (!target) return;
         if (target === 'a') { setGpsError(''); cancelGps(); invalidateRoute(); setA(p); }
@@ -199,7 +202,7 @@ export default function MapView() {
         marker.current = new maplibregl.Marker({color:'#2563eb'}).setLngLat([p.lng,p.lat]).addTo(m);
       }
     };
-  }, [mode, target]);
+  }, [mode, target, navigating]);
 
   useEffect(() => {
     routeMarkers.current.forEach(item => item.remove());
@@ -319,7 +322,8 @@ export default function MapView() {
         aria-label="Bản đồ vector Việt Nam"
       />
 
-      <section className="panel">
+      {navigating && b && map.current && <NavigationPanel map={map.current} destination={b} label={bLabel||`${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}`} vehicle={vehicle} onStop={()=>{setNavigating(false);setExpanded(true);}} onRoute={(r,p)=>{setA(p);setRoute(r);const source=map.current?.getSource('route') as maplibregl.GeoJSONSource|undefined;source?.setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:r.coordinates}});}}/>}
+      <section className="panel" hidden={navigating}>
         <div className="sheet-header">
           <h1>Bản đồ Việt Nam</h1>
           <button className="sheet-toggle" aria-expanded={expanded} aria-controls="panel-details" onClick={() => setExpanded(v => !v)}>{expanded ? 'Thu gọn ▾' : 'Mở rộng ▴'}</button>
@@ -329,6 +333,7 @@ export default function MapView() {
           <button aria-pressed={mode === 'route'} onClick={() => { if(mode !== 'route') changeMode('route'); setExpanded(true); }}>Chỉ đường</button>
         </div>
         <small className="mobile-hint" aria-live="polite">{mode === 'route' ? route ? `${route.distance.toFixed(2)} km · ${Math.max(1,Math.round(route.duration/60))} phút` : target ? `Chạm bản đồ chọn điểm ${target.toUpperCase()}` : a && b ? 'Đã chọn A và B · Mở rộng để tìm đường' : 'Mở rộng để chọn điểm đến' : point ? `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}` : 'Chạm bản đồ để lấy tọa độ'}</small>
+        {mode==='route' && b && <button className="primary mobile-nav-start" disabled={!ready||busy||gpsBusy} onClick={()=>{cancelGps();invalidateRoute();setTarget(null);setNavigating(true);}}>Bắt đầu dẫn đường GPS</button>}
         <div id="panel-details" className="panel-details">
 
         <p>Vector 2D · Hành chính 2025</p>
@@ -369,6 +374,7 @@ export default function MapView() {
           </div>
           <button disabled={!a || !b} onClick={() => {cancelGps();invalidateRoute();setA(b);setB(a);setBLabel('');setSearchVersion(v=>v+1);setTarget(null);}}>Đảo A ↔ B</button>
           <button className="primary" disabled={!ready || !a || !b || busy || gpsBusy} onClick={findRoute}>{busy ? 'Đang tìm đường…' : 'Tìm đường'}</button>
+          <button className="primary" disabled={!ready || !b || busy || gpsBusy} onClick={()=>{cancelGps();invalidateRoute();setTarget(null);setNavigating(true);}}>Bắt đầu dẫn đường GPS</button>
           {route && <div className="route-summary" aria-live="polite"><strong>{route.distance.toFixed(2)} km · {Math.max(1,Math.round(route.duration/60))} phút</strong><small>Thời gian ước tính, không có giao thông trực tiếp.</small></div>}
           {routeError && <div role="alert" className="error">{routeError}</div>}
           <button onClick={() => {cancelGps();invalidateRoute();setA(null);setB(null);setBLabel('');setSearchVersion(v=>v+1);setTarget(null);}}>Xóa tuyến đường</button>

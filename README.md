@@ -44,3 +44,16 @@ Nguồn: ZIP vn_provinces_wards_geojson.zip do người dùng cung cấp, reposi
 
 ## V8
 Một dropdown 34 tỉnh thành; tự căn theo bounding box GeoJSON, bật/tắt xã phường theo tỉnh, thu gọn mobile khi chọn tỉnh. Giữ nguyên GPS, routing và search V7. Chưa kiểm thử production build.
+
+## V9 — Dẫn đường GPS trực tiếp
+
+1. Mở Chỉ đường, chọn xe máy hoặc ô tô và chọn điểm B (tìm kiếm hoặc chạm bản đồ).
+2. Nhấn **Bắt đầu dẫn đường GPS**. Không cần chọn A: ứng dụng lấy vị trí GPS thực tế và tính tuyến mới.
+3. Cấp quyền vị trí; bật Giọng nói nếu muốn. Bám GPS tự động tắt khi kéo bản đồ, có thể bật lại.
+4. Kết thúc để trở lại giao diện V8. Khi đến đích, theo dõi GPS tự dừng.
+
+Tính năng: GPS liên tục, mũi tên hướng đi, tốc độ, khoảng cách và ETA ước tính, hướng dẫn từng chặng từ Valhalla, tự tính lại đường khi lệch tuyến, thông báo đến đích. Giọng nói dùng Web Speech API, phụ thuộc giọng tiếng Việt của thiết bị và ngôn ngữ phản hồi của Valhalla. GPS kém chính xác bị bỏ qua; lệch tuyến cần 3 lần đo liên tiếp, giới hạn gọi lại API tối thiểu 15 giây. ETA ước tính theo tỷ lệ chiều dài còn lại, không có giao thông trực tiếp. Không phải hệ thống dẫn đường an toàn chuyên dụng; tuân thủ biển báo, không thao tác khi lái xe.
+
+Cần HTTPS (hoặc localhost), Internet, quyền GPS và giữ trang mở. Trình duyệt có thể ngừng GPS khi chạy nền/tắt màn hình. API công cộng không có cam kết SLA; hướng dẫn tiếng Việt và định tuyến xe máy cần kiểm tra thực tế.
+
+Kiểm tra phát hành: đã kiểm tra cú pháp TypeScript/TSX và biên dịch strict hai module routing/navigation, thử hình học tuyến đường bằng dữ liệu giả lập. Chưa chạy Next.js build hoặc kiểm thử GPS/API thực tế do môi trường không tải được dependencies npm. Khi triển khai, chạy `npm ci`, `npm run build` và thử trên thiết bị thật trước khi sử dụng.
