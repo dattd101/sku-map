@@ -333,7 +333,10 @@ export default function MapView() {
           <button aria-pressed={mode === 'route'} onClick={() => { if(mode !== 'route') changeMode('route'); setExpanded(true); }}>Chỉ đường</button>
         </div>
         <small className="mobile-hint" aria-live="polite">{mode === 'route' ? route ? `${route.distance.toFixed(2)} km · ${Math.max(1,Math.round(route.duration/60))} phút` : target ? `Chạm bản đồ chọn điểm ${target.toUpperCase()}` : a && b ? 'Đã chọn A và B · Mở rộng để tìm đường' : 'Mở rộng để chọn điểm đến' : point ? `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}` : 'Chạm bản đồ để lấy tọa độ'}</small>
-        {mode==='route' && b && <button className="primary mobile-nav-start" disabled={!ready||busy||gpsBusy} onClick={()=>{cancelGps();invalidateRoute();setTarget(null);setNavigating(true);}}>Bắt đầu dẫn đường GPS</button>}
+        <div className="mobile-nav-tools">
+          {mode==='route' && <button onClick={()=>{setTarget('b');setExpanded(false);}}>Chọn điểm đích trên bản đồ</button>}
+          <button className="primary" disabled={!ready||busy||gpsBusy} onClick={()=>{if(mode!=='route'){changeMode('route');setExpanded(true);return;}if(!b){setExpanded(true);return;}cancelGps();invalidateRoute();setTarget(null);setNavigating(true);}}>{mode!=='route'?'Dẫn đường GPS':b?'Bắt đầu dẫn đường GPS':'Chọn điểm đích để dẫn đường'}</button>
+        </div>
         <div id="panel-details" className="panel-details">
 
         <p>Vector 2D · Hành chính 2025</p>

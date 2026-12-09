@@ -16,3 +16,18 @@
 /* V9 GPS navigation */
 .panel[hidden]{display:none!important}.mobile-nav-start{display:none}.nav-panel{position:absolute;top:12px;left:12px;width:min(390px,calc(100% - 76px));z-index:5;background:white;border-radius:14px;box-shadow:0 4px 20px #0003;overflow:hidden}.nav-instruction{background:#166534;color:white;padding:14px;display:grid;gap:5px}.nav-instruction strong{font-size:25px}.nav-body{padding:12px;display:grid;gap:9px}.nav-stats,.nav-actions{display:flex;gap:6px;justify-content:space-between}.nav-stats>div{display:grid;gap:4px}.nav-stats b{font-size:18px}.nav-actions button{font-size:12px;flex:1}.nav-actions button[aria-pressed=true]{background:#dbeafe}.nav-actions .nav-stop{background:#fee2e2;color:#991b1b}.nav-marker{width:42px;height:42px;border:3px solid white;border-radius:50%;background:#dbeafe;box-shadow:0 0 0 9px #2563eb33;display:grid;place-items:center}.nav-arrow{width:26px;height:30px;background:#2563eb;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)}
 @media(max-width:767px),(max-height:500px) and (pointer:coarse){.mobile-nav-start{display:block}.nav-panel{position:relative;inset:auto;width:100%;flex:none;max-height:48dvh;overflow:auto;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}.nav-instruction{padding:9px 12px}.nav-instruction strong{font-size:21px}.nav-body{padding:9px 12px}.nav-actions button{min-height:40px}}
+
+/* V9.1: mobile GPS controls stay outside scrolling details */
+.mobile-nav-tools{display:none}
+@media(max-width:767px),(max-height:500px) and (pointer:coarse){
+.panel{max-height:60dvh;min-height:0;overflow:auto;gap:6px}
+.mobile-nav-tools{display:grid;gap:5px;flex:none;position:sticky;top:0;z-index:2;background:white}
+.mobile-nav-tools button{min-height:44px;white-space:normal}
+.panel-details{flex:1 1 auto;min-height:0;overflow:visible}
+.sheet-open .panel-details:has(.route-panel){display:flex;flex-direction:column}
+.panel-details:has(.route-panel)>.route-panel{order:-1}
+.nav-panel{max-height:55dvh;overflow:auto;flex:none}
+.nav-actions{position:sticky;bottom:0;background:white;padding:4px 0;flex-wrap:wrap}
+.nav-actions button{min-width:80px;min-height:44px;font-size:14px}
+.nav-stats>div{min-width:0;overflow-wrap:anywhere}
+}

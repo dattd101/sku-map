@@ -57,3 +57,6 @@ Tính năng: GPS liên tục, mũi tên hướng đi, tốc độ, khoảng các
 Cần HTTPS (hoặc localhost), Internet, quyền GPS và giữ trang mở. Trình duyệt có thể ngừng GPS khi chạy nền/tắt màn hình. API công cộng không có cam kết SLA; hướng dẫn tiếng Việt và định tuyến xe máy cần kiểm tra thực tế.
 
 Kiểm tra phát hành: đã kiểm tra cú pháp TypeScript/TSX và biên dịch strict hai module routing/navigation, thử hình học tuyến đường bằng dữ liệu giả lập. Chưa chạy Next.js build hoặc kiểm thử GPS/API thực tế do môi trường không tải được dependencies npm. Khi triển khai, chạy `npm ci`, `npm run build` và thử trên thiết bị thật trước khi sử dụng.
+
+## V9.1 — Mobile
+Nút Dẫn đường GPS luôn hiện trên mobile; chọn B rồi bắt đầu GPS. Có nút chọn B trực tiếp trên bản đồ. Ưu tiên nhóm chỉ đường trong bảng cuộn, tăng vùng chạm và giữ nút GPS dễ truy cập. Cần HTTPS. Chưa kiểm thử thiết bị thực tế.
